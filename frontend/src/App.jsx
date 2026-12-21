@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Activity, ShieldCheck, Users, HeartPulse, LockKeyhole,
   LayoutDashboard, FileText, Settings, LogOut, Bell,
@@ -348,7 +348,7 @@ function App() {
               <span><Activity size={16}/> Security monitoring</span>
             </div>
           </div>
-          <div className="auth-foot">SECURE ACCESS Â· CONTROLLED IDENTITY Â· PATIENT PRIVACY</div>
+          <div className="auth-foot">SECURE ACCESS Ã‚Â· CONTROLLED IDENTITY Ã‚Â· PATIENT PRIVACY</div>
         </div>
 
         <div className="auth-form-side">
@@ -396,7 +396,7 @@ function App() {
                         <strong>{label}</strong>
                         <small>{description}</small>
                       </span>
-                      <span className="role-check">{selectedRole === id ? "âœ“" : ""}</span>
+                      <span className="role-check">{selectedRole === id ? "Ã¢Å“â€œ" : ""}</span>
                     </button>
                   ))}
                 </div>
@@ -450,16 +450,13 @@ function App() {
             {adminSetupAvailable && selectedRole === "admin" && authMode === "login" && <div className="auth-switch">
               First-time installation? <button type="button" onClick={() => {setAuthMode("setup");setError("");}}>Set up administrator</button>
             </div>}
-            {selectedRole === "admin" && authMode === "login" && <div className="auth-switch">
-              Need to create a replacement administrator? <button type="button" onClick={() => {setAuthMode("admin-recovery");setError("");}}>Create new Admin account</button>
-            </div>}
             {authMode === "admin-recovery" && <div className="auth-switch">
               <button type="button" onClick={() => {setAuthMode("login");setError("");}}>Back to sign in</button>
             </div>}
             {authMode === "setup" && <div className="auth-switch">
               <button type="button" onClick={() => {setAuthMode("login");setError("");}}>Back to sign in</button>
             </div>}
-            <div className="secure-note"><LockKeyhole size={14}/> Protected authentication Â· JWT session</div>
+            <div className="secure-note"><LockKeyhole size={14}/> Protected authentication Ã‚Â· JWT session</div>
           </form>
         </div>
       </div>
@@ -506,7 +503,7 @@ function App() {
         <div className="sidebar-bottom">
           <div className="protection-card"><ShieldCheck size={20}/><strong>Zero Trust Active</strong><small>Identity-based access controls</small></div>
           <button className="logout-button" onClick={handleLogout}><LogOut size={17}/> Sign out</button>
-          <div className="side-version">TRUSTCARE PLATFORM Â· V2.0</div>
+          <div className="side-version">TRUSTCARE PLATFORM Ã‚Â· V2.0</div>
         </div>
       </aside>
 
@@ -535,11 +532,11 @@ function App() {
               <div className="stat-card"><div className="stat-top"><span>ACCESS ROLE</span><Users/></div><strong className="stat-value">{user.role.toUpperCase()}</strong><small>{roleLabels[user.role]}</small></div>
               <div className="stat-card"><div className="stat-top"><span>API CONNECTION</span><Activity/></div><strong className="stat-value">{health === "online" ? "Online" : "Offline"}</strong><small>Live backend health check</small></div>
               <div className="stat-card"><div className="stat-top"><span>IDENTITY</span><LockKeyhole/></div><strong className="stat-value">Verified</strong><small>Authenticated session</small></div>
-              <div className="stat-card"><div className="stat-top"><span>ACCESSIBLE RECORDS</span><FileText/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.records ?? "—"}</strong><small>{user.role === "patient" ? "Your medical records" : user.role === "admin" ? "All medical records" : "Assigned patient records"}</small></div>
+              <div className="stat-card"><div className="stat-top"><span>ACCESSIBLE RECORDS</span><FileText/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.records ?? "â€”"}</strong><small>{user.role === "patient" ? "Your medical records" : user.role === "admin" ? "All medical records" : "Assigned patient records"}</small></div>
               {user.role === "admin" && <>
-                <div className="stat-card"><div className="stat-top"><span>REGISTERED USERS</span><Users/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.users ?? "—"}</strong><small>Accounts in the system</small></div>
-                <div className="stat-card"><div className="stat-top"><span>CLINICAL ASSIGNMENTS</span><Stethoscope/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.assignments ?? "—"}</strong><small>Current staff assignments</small></div>
-                <div className="stat-card"><div className="stat-top"><span>THREAT ALERTS</span><ShieldAlert/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.alerts ?? "—"}</strong><small>Detected security alerts</small></div>
+                <div className="stat-card"><div className="stat-top"><span>REGISTERED USERS</span><Users/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.users ?? "â€”"}</strong><small>Accounts in the system</small></div>
+                <div className="stat-card"><div className="stat-top"><span>CLINICAL ASSIGNMENTS</span><Stethoscope/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.assignments ?? "â€”"}</strong><small>Current staff assignments</small></div>
+                <div className="stat-card"><div className="stat-top"><span>THREAT ALERTS</span><ShieldAlert/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.alerts ?? "â€”"}</strong><small>Detected security alerts</small></div>
               </>}
             </div>
             <div className="section-heading"><div><h2>Security overview</h2><p>{dashboardUpdated ? `Live data refreshed ${dashboardUpdated.toLocaleTimeString("en-IN")}` : "Your account and access information"}</p></div><button className="outline-button" disabled={dashboardLoading} onClick={() => { refreshHealth(); loadDashboard(); }}><RefreshCw size={15}/> {dashboardLoading ? "Refreshing..." : "Refresh dashboard"}</button></div>
@@ -623,7 +620,7 @@ function App() {
           {page === "settings" && <section className="panel large-panel"><div className="panel-icon blue"><Settings/></div><h2>Account Settings</h2><div className="detail-line"><span>Name</span><strong>{user.full_name}</strong></div><div className="detail-line"><span>Email</span><strong>{user.email}</strong></div><div className="detail-line"><span>Role</span><strong>{roleLabels[user.role]}</strong></div><button className="outline-button" onClick={handleLogout}><LogOut size={15}/> Sign out</button></section>}
 
           {["security", "records", "assignments", "threats", "emergency", "audit"].includes(page) && <AdvancedFeatures page={page} user={user} />}
-          <footer className="footer">TRUSTCARE ZERO TRUST HEALTHCARE PLATFORM <span>SECURE ACCESS Â· PATIENT PRIVACY</span></footer>
+          <footer className="footer">TRUSTCARE ZERO TRUST HEALTHCARE PLATFORM <span>SECURE ACCESS Ã‚Â· PATIENT PRIVACY</span></footer>
         </div>
       </main>
     </div>
@@ -631,5 +628,6 @@ function App() {
 }
 
 export default App;
+
 
 
