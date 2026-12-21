@@ -1,7 +1,7 @@
 ﻿import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000",
+  baseURL: import.meta.env.VITE_API_URL || "https://zerotrust-8kie.onrender.com",
   timeout: 20000,
 });
 
@@ -149,3 +149,5 @@ export async function rejectStaffRequest(id) {
   const response = await api.post(`/api/admin/users/staff-requests/${id}/reject`);
   return response.data;
 }
+
+
