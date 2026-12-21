@@ -15,3 +15,5 @@ cryptography
 python-dotenv
 httpx
 pytest
+
+pyotp
