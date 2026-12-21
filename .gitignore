@@ -1,0 +1,50 @@
+﻿# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+*_BACKUP*/
+MODULE*_BACKUP*/
+UNICODE_FIX_BACKUP*/
+
+# Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Logs
+*.log
+logs/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Project backup and recovery files
+*.backup*
+*.before_*
+*.before-*
+*.pre-render-backup
+*.module*-backup*
+*.roleflow_backup*
