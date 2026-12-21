@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity, ShieldCheck, Users, HeartPulse, LockKeyhole,
   LayoutDashboard, FileText, Settings, LogOut, Bell,
@@ -16,6 +16,7 @@ import {
 
 import "./index.css";
 import AdvancedFeatures from "./AdvancedFeatures";
+import DemoFeatures from "./DemoFeatures";
 
 const roleLabels = {
   admin: "System Administrator",
@@ -26,6 +27,7 @@ const roleLabels = {
 
 function App() {
   const [user, setUser] = useState(null);
+  const [demoMode, setDemoMode] = useState(false);
   const [page, setPage] = useState("overview");
   const [loading, setLoading] = useState(true);
   const [health, setHealth] = useState("checking");
@@ -45,7 +47,26 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false);
   const [dashboardUpdated, setDashboardUpdated] = useState(null);
 
+  function enterRecruiterDemo() {
+    localStorage.setItem("zt_demo_session", "true");
+    localStorage.removeItem("zt_access_token");
+
+    setDemoMode(true);
+    setUser({
+      id: "recruiter-demo",
+      full_name: "Recruiter Demo",
+      email: "demo@trustcare.local",
+      role: "demo",
+      is_active: true
+    });
+    setPage("overview");
+    setError("");
+  }
   async function refreshHealth() {
+    if (demoMode || localStorage.getItem("zt_demo_session") === "true") {
+      setHealth("online");
+      return;
+    }
     try {
       await getSystemHealth();
       setHealth("online");
@@ -58,6 +79,22 @@ function App() {
     let active = true;
 
     async function initialize() {
+      if (localStorage.getItem("zt_demo_session") === "true") {
+        if (active) {
+          setDemoMode(true);
+          setUser({
+            id: "recruiter-demo",
+            full_name: "Recruiter Demo",
+            email: "demo@trustcare.local",
+            role: "demo",
+            is_active: true
+          });
+          setPage("overview");
+          setHealth("online");
+          setLoading(false);
+        }
+        return;
+      }
       await refreshHealth();
       try {
         const setup = await getAdminSetupStatus();
@@ -247,6 +284,15 @@ function App() {
   }
 
   async function handleLogout() {
+    if (demoMode || localStorage.getItem("zt_demo_session") === "true") {
+      localStorage.removeItem("zt_demo_session");
+      setDemoMode(false);
+      setUser(null);
+      setPage("overview");
+      setError("");
+      return;
+    }
+
     await logoutUser();
     setUser(null);
     setPage("overview");
@@ -280,6 +326,7 @@ function App() {
   }, [user, page]);
 
   async function loadDashboard() {
+    if (demoMode || localStorage.getItem("zt_demo_session") === "true") return;
     if (!user) return;
 
     setDashboardLoading(true);
@@ -324,10 +371,10 @@ function App() {
   }
 
   useEffect(() => {
-    if (user && page === "overview") {
+    if (user && !demoMode && page === "overview") {
       loadDashboard();
     }
-  }, [user, page]);
+  }, [user, page, demoMode]);
 
   if (loading) {
     return <div className="loading-screen"><div className="loader" /> Securing your session...</div>;
@@ -348,7 +395,7 @@ function App() {
               <span><Activity size={16}/> Security monitoring</span>
             </div>
           </div>
-          <div className="auth-foot">SECURE ACCESS Ã‚Â· CONTROLLED IDENTITY Ã‚Â· PATIENT PRIVACY</div>
+          <div className="auth-foot">SECURE ACCESS | CONTROLLED IDENTITY | PATIENT PRIVACY</div>
         </div>
 
         <div className="auth-form-side">
@@ -396,7 +443,7 @@ function App() {
                         <strong>{label}</strong>
                         <small>{description}</small>
                       </span>
-                      <span className="role-check">{selectedRole === id ? "Ã¢Å“â€œ" : ""}</span>
+                      <span className="role-check"></span>
                     </button>
                   ))}
                 </div>
@@ -412,7 +459,7 @@ function App() {
             <label>Email address<input name="email" type="email" placeholder="name@example.com" required/></label>
             <label>Password<input name="password" type="password" placeholder="Enter your password" minLength={authMode === "admin-recovery" || authMode === "setup" ? "12" : "8"} required/></label>
 
-            {error && <div className="notice">{error}</div>}
+          {error && <div className="notice">{error}</div>}
 
             <button className="primary-button" disabled={authBusy}>
               {authBusy ? "Please wait..." :
@@ -422,6 +469,14 @@ function App() {
                 "Create patient account"}
               <ArrowUpRight size={17}/>
             </button>
+
+            {authMode === "login" && (
+              <button type="button" className="outline-button"
+                style={{width:"100%",marginTop:"14px"}}
+                onClick={enterRecruiterDemo}>
+                Explore Recruiter Demo <ArrowUpRight size={17}/>
+              </button>
+            )}
 
             {selectedRole === "patient" && (<div className="auth-switch">
               {authMode === "register" ? "Already registered?" : "Want patient registration?"}
@@ -456,7 +511,7 @@ function App() {
             {authMode === "setup" && <div className="auth-switch">
               <button type="button" onClick={() => {setAuthMode("login");setError("");}}>Back to sign in</button>
             </div>}
-            <div className="secure-note"><LockKeyhole size={14}/> Protected authentication Ã‚Â· JWT session</div>
+            <div className="secure-note"><LockKeyhole size={14}/> Protected authentication | JWT session</div>
           </form>
         </div>
       </div>
@@ -465,7 +520,17 @@ function App() {
 
   const isAdmin = user.role === "admin";
 
-  const navigation = [
+  const navigation = demoMode ? [
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "security", label: "Security Center", icon: ShieldCheck },
+    { id: "records", label: "Medical Records", icon: FileText },
+    { id: "assignments", label: "Clinical Assignments", icon: Stethoscope },
+    { id: "threats", label: "AI Threat Detection", icon: ShieldAlert },
+    { id: "emergency", label: "Emergency Access", icon: ShieldAlert },
+    { id: "audit", label: "Audit Chain", icon: FileText },
+    { id: "users", label: "User Management", icon: Users },
+    { id: "settings", label: "Account Settings", icon: Settings },
+  ] : [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "security", label: "Security Center", icon: ShieldCheck },
     { id: "records", label: "Medical Records", icon: FileText },
@@ -503,7 +568,7 @@ function App() {
         <div className="sidebar-bottom">
           <div className="protection-card"><ShieldCheck size={20}/><strong>Zero Trust Active</strong><small>Identity-based access controls</small></div>
           <button className="logout-button" onClick={handleLogout}><LogOut size={17}/> Sign out</button>
-          <div className="side-version">TRUSTCARE PLATFORM Ã‚Â· V2.0</div>
+          <div className="side-version">TRUSTCARE PLATFORM | V2.0</div>
         </div>
       </aside>
 
@@ -524,19 +589,27 @@ function App() {
             <div className="date-chip"><Clock size={15}/> {new Date().toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}</div>
           </div>
 
+          {demoMode && (
+            <div className="panel" style={{marginBottom:"18px",border:"1px solid #d6a84b"}}>
+              <strong>RECRUITER DEMO MODE - SIMULATED</strong>
+              <p>Fictional sample data only. Demo actions do not access or modify production patient records.</p>
+            </div>
+          )}
+          {demoMode && <DemoFeatures page={page} />}
+
           {error && <div className="notice">{error}<button onClick={()=>setError("")}>Dismiss</button></div>}
 
-          {page === "overview" && <>
+          {!demoMode && page === "overview" && <>
             <div className="stat-grid">
               <div className="stat-card"><div className="stat-top"><span>ACCOUNT STATUS</span><ShieldCheck/></div><strong className="stat-value">Active</strong><small>Authenticated account</small></div>
               <div className="stat-card"><div className="stat-top"><span>ACCESS ROLE</span><Users/></div><strong className="stat-value">{user.role.toUpperCase()}</strong><small>{roleLabels[user.role]}</small></div>
               <div className="stat-card"><div className="stat-top"><span>API CONNECTION</span><Activity/></div><strong className="stat-value">{health === "online" ? "Online" : "Offline"}</strong><small>Live backend health check</small></div>
               <div className="stat-card"><div className="stat-top"><span>IDENTITY</span><LockKeyhole/></div><strong className="stat-value">Verified</strong><small>Authenticated session</small></div>
-              <div className="stat-card"><div className="stat-top"><span>ACCESSIBLE RECORDS</span><FileText/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.records ?? "â€”"}</strong><small>{user.role === "patient" ? "Your medical records" : user.role === "admin" ? "All medical records" : "Assigned patient records"}</small></div>
+              <div className="stat-card"><div className="stat-top"><span>ACCESSIBLE RECORDS</span><FileText/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.records ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</strong><small>{user.role === "patient" ? "Your medical records" : user.role === "admin" ? "All medical records" : "Assigned patient records"}</small></div>
               {user.role === "admin" && <>
-                <div className="stat-card"><div className="stat-top"><span>REGISTERED USERS</span><Users/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.users ?? "â€”"}</strong><small>Accounts in the system</small></div>
-                <div className="stat-card"><div className="stat-top"><span>CLINICAL ASSIGNMENTS</span><Stethoscope/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.assignments ?? "â€”"}</strong><small>Current staff assignments</small></div>
-                <div className="stat-card"><div className="stat-top"><span>THREAT ALERTS</span><ShieldAlert/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.alerts ?? "â€”"}</strong><small>Detected security alerts</small></div>
+                <div className="stat-card"><div className="stat-top"><span>REGISTERED USERS</span><Users/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.users ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</strong><small>Accounts in the system</small></div>
+                <div className="stat-card"><div className="stat-top"><span>CLINICAL ASSIGNMENTS</span><Stethoscope/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.assignments ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</strong><small>Current staff assignments</small></div>
+                <div className="stat-card"><div className="stat-top"><span>THREAT ALERTS</span><ShieldAlert/></div><strong className="stat-value">{dashboardLoading ? "..." : dashboardData.alerts ?? "ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â"}</strong><small>Detected security alerts</small></div>
               </>}
             </div>
             <div className="section-heading"><div><h2>Security overview</h2><p>{dashboardUpdated ? `Live data refreshed ${dashboardUpdated.toLocaleTimeString("en-IN")}` : "Your account and access information"}</p></div><button className="outline-button" disabled={dashboardLoading} onClick={() => { refreshHealth(); loadDashboard(); }}><RefreshCw size={15}/> {dashboardLoading ? "Refreshing..." : "Refresh dashboard"}</button></div>
@@ -617,10 +690,10 @@ function App() {
             {createUserMessage && <div className="notice">{createUserMessage}</div>}
             <div className="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>STATUS</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.full_name}</td><td>{u.email}</td><td><span className="role-pill">{u.role}</span></td><td>{u.is_active ? "Active" : "Inactive"}</td></tr>)}</tbody></table>{users.length===0 && <p className="muted">No users found.</p>}</div></section>}
 
-          {page === "settings" && <section className="panel large-panel"><div className="panel-icon blue"><Settings/></div><h2>Account Settings</h2><div className="detail-line"><span>Name</span><strong>{user.full_name}</strong></div><div className="detail-line"><span>Email</span><strong>{user.email}</strong></div><div className="detail-line"><span>Role</span><strong>{roleLabels[user.role]}</strong></div><button className="outline-button" onClick={handleLogout}><LogOut size={15}/> Sign out</button></section>}
+          {!demoMode && page === "settings" && <section className="panel large-panel"><div className="panel-icon blue"><Settings/></div><h2>Account Settings</h2><div className="detail-line"><span>Name</span><strong>{user.full_name}</strong></div><div className="detail-line"><span>Email</span><strong>{user.email}</strong></div><div className="detail-line"><span>Role</span><strong>{roleLabels[user.role]}</strong></div><button className="outline-button" onClick={handleLogout}><LogOut size={15}/> Sign out</button></section>}
 
-          {["security", "records", "assignments", "threats", "emergency", "audit"].includes(page) && <AdvancedFeatures page={page} user={user} />}
-          <footer className="footer">TRUSTCARE ZERO TRUST HEALTHCARE PLATFORM <span>SECURE ACCESS Ã‚Â· PATIENT PRIVACY</span></footer>
+          {!demoMode && ["security", "records", "assignments", "threats", "emergency", "audit"].includes(page) && <AdvancedFeatures page={page} user={user} />}
+          <footer className="footer">TRUSTCARE ZERO TRUST HEALTHCARE PLATFORM <span>SECURE ACCESS ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· PATIENT PRIVACY</span></footer>
         </div>
       </main>
     </div>
@@ -628,6 +701,12 @@ function App() {
 }
 
 export default App;
+
+
+
+
+
+
 
 
 
